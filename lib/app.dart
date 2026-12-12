@@ -6,22 +6,32 @@ import 'package:provider/provider.dart';
 import 'config/routes.dart';
 import 'config/theme.dart';
 import 'l10n/app_localizations.dart';
+import 'models/article_model.dart';
+import 'models/course_model.dart';
 import 'models/library_book_model.dart';
+import 'providers/article_provider.dart';
 import 'providers/assessment_provider.dart';
 import 'providers/auth_provider.dart';
+import 'providers/chat_provider.dart';
+import 'providers/checkin_provider.dart';
+import 'providers/course_provider.dart';
 import 'providers/language_provider.dart';
 import 'providers/library_provider.dart';
 import 'providers/theme_provider.dart';
 import 'screens/admin_screen.dart';
+import 'screens/article_screen.dart';
 import 'screens/articles_screen.dart';
 import 'screens/assessment_question_screen.dart';
 import 'screens/assessment_result_screen.dart';
 import 'screens/book_detail_screen.dart';
 import 'screens/chat_screen.dart';
 import 'screens/configuration_screen.dart';
+import 'screens/couple_check_in_screen.dart';
+import 'screens/course_screen.dart';
 import 'screens/emergency_screen.dart';
 import 'screens/hadith_screen.dart';
 import 'screens/home_screen.dart';
+import 'screens/lesson_screen.dart';
 import 'screens/login_screen.dart';
 import 'screens/nikah_readiness_screen.dart';
 import 'screens/onboarding_screen.dart';
@@ -31,8 +41,12 @@ import 'screens/signup_screen.dart';
 import 'screens/splash_screen.dart';
 import 'screens/settings_screen.dart';
 import 'screens/journey_screens.dart';
+import 'services/ai_chat_service.dart';
+import 'services/article_service.dart';
 import 'services/assessment_service.dart';
 import 'services/auth_service.dart';
+import 'services/checkin_service.dart';
+import 'services/course_service.dart';
 import 'services/library_service.dart';
 import 'widgets/main_shell.dart';
 
@@ -201,19 +215,27 @@ class _NaseehaAppState extends State<NaseehaApp> {
         ),
         GoRoute(
           path: Routes.articleDetail,
-          builder: (context, state) => const ArticleDetailScreen(),
+          builder: (context, state) {
+            final extra = state.extra;
+            return ArticleReaderScreen(
+              article: extra is ArticleModel ? extra : null,
+            );
+          },
         ),
         GoRoute(
           path: Routes.course,
-          builder: (context, state) => const CourseScreen(),
+          builder: (context, state) => const CourseHomeScreen(),
         ),
         GoRoute(
           path: Routes.lesson,
-          builder: (context, state) => const LessonScreen(),
+          builder: (context, state) {
+            final extra = state.extra;
+            return LessonDetailScreen(lesson: extra is LessonModel ? extra : null);
+          },
         ),
         GoRoute(
           path: Routes.checkIn,
-          builder: (context, state) => const CoupleCheckInScreen(),
+          builder: (context, state) => const DailyCheckInScreen(),
         ),
         GoRoute(
           path: Routes.socialDetox,
@@ -254,6 +276,18 @@ class _NaseehaAppState extends State<NaseehaApp> {
           ),
           ChangeNotifierProvider<LibraryProvider>(
             create: (_) => LibraryProvider(LibraryService()),
+          ),
+          ChangeNotifierProvider<ArticleProvider>(
+            create: (_) => ArticleProvider(ArticleService()),
+          ),
+          ChangeNotifierProvider<CourseProvider>(
+            create: (_) => CourseProvider(CourseService()),
+          ),
+          ChangeNotifierProvider<CheckInProvider>(
+            create: (_) => CheckInProvider(CheckInService()),
+          ),
+          ChangeNotifierProvider<ChatProvider>(
+            create: (_) => ChatProvider(AiChatService()),
           ),
         ],
       ],
