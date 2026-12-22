@@ -32,6 +32,9 @@ class AuthProvider extends ChangeNotifier {
   bool get isLoading => _isLoading;
   Object? get authError => _authError;
 
+  /// True when the signed-in user has the admin role (set on the server only).
+  bool get isAdmin => _user?.appMetadata['role'] == 'admin';
+
   Future<AuthResponse> signIn({
     required String email,
     required String password,
@@ -48,6 +51,9 @@ class AuthProvider extends ChangeNotifier {
   }
 
   Future<void> signOut() => _service.signOut();
+
+  Future<void> deleteAccount({required String password}) =>
+      _service.deleteAccount(password: password);
 
   @override
   void dispose() {

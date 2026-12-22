@@ -27,4 +27,9 @@ class Routes {
   static const hadith = '/hadith';
   static const readBeforeMarriage = '/read-before-marriage';
   static const bookDetail = '/library/book';
+
+  // Account and admin
+  static const deleteAccount = '/account/delete';
+  static const adminTable = '/admin/table';
+  static const adminEdit = '/admin/edit';
 }

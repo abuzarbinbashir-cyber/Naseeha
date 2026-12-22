@@ -34,4 +34,24 @@ class AuthService {
   }
 
   Future<void> signOut() => _client.auth.signOut();
+
+  /// Permanently deletes the signed-in account.
+  /// 1) checks the password again, 2) asks the secure server function to
+  /// delete the account and all its data, 3) signs out on this phone.
+  Future<void> deleteAccount({required String password}) async {
+    final email = currentUser?.email;
+    if (email == null) {
+      throw StateError('No signed-in user.');
+    }
+    // Throws an AuthException if the password is wrong.
+    await _client.auth.signInWithPassword(email: email, password: password);
+
+    await _client.functions.invoke('delete-account', body: {'confirm': true});
+
+    try {
+      await _client.auth.signOut(scope: SignOutScope.local);
+    } catch (_) {
+      // The account is already gone; the session is cleared either way.
+    }
+  }
 }

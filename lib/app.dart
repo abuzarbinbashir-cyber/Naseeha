@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import 'config/routes.dart';
 import 'config/theme.dart';
 import 'l10n/app_localizations.dart';
+import 'models/admin_config.dart';
 import 'models/article_model.dart';
 import 'models/course_model.dart';
 import 'models/library_book_model.dart';
@@ -18,7 +19,9 @@ import 'providers/course_provider.dart';
 import 'providers/language_provider.dart';
 import 'providers/library_provider.dart';
 import 'providers/theme_provider.dart';
+import 'screens/admin_edit_screen.dart';
 import 'screens/admin_screen.dart';
+import 'screens/admin_table_screen.dart';
 import 'screens/article_screen.dart';
 import 'screens/articles_screen.dart';
 import 'screens/assessment_question_screen.dart';
@@ -27,6 +30,7 @@ import 'screens/book_detail_screen.dart';
 import 'screens/chat_screen.dart';
 import 'screens/configuration_screen.dart';
 import 'screens/couple_check_in_screen.dart';
+import 'screens/delete_account_screen.dart';
 import 'screens/course_screen.dart';
 import 'screens/emergency_screen.dart';
 import 'screens/hadith_screen.dart';
@@ -35,6 +39,7 @@ import 'screens/lesson_screen.dart';
 import 'screens/login_screen.dart';
 import 'screens/nikah_readiness_screen.dart';
 import 'screens/onboarding_screen.dart';
+import 'screens/profile_screen.dart';
 import 'screens/quran_screen.dart';
 import 'screens/read_before_marriage_screen.dart';
 import 'screens/signup_screen.dart';
@@ -89,7 +94,7 @@ class _NaseehaAppState extends State<NaseehaApp> {
           return auth.user == null ? Routes.welcome : Routes.home;
         }
 
-        if (location == Routes.admin &&
+        if (location.startsWith(Routes.admin) &&
             auth.user?.appMetadata['role'] != 'admin') {
           return Routes.home;
         }
@@ -210,6 +215,28 @@ class _NaseehaAppState extends State<NaseehaApp> {
           builder: (context, state) => const AdminScreen(),
         ),
         GoRoute(
+          path: Routes.adminTable,
+          builder: (context, state) {
+            final extra = state.extra;
+            return extra is AdminTableConfig
+                ? AdminTableScreen(config: extra)
+                : const AdminScreen();
+          },
+        ),
+        GoRoute(
+          path: Routes.adminEdit,
+          builder: (context, state) {
+            final extra = state.extra;
+            return extra is AdminEditArgs
+                ? AdminEditScreen(args: extra)
+                : const AdminScreen();
+          },
+        ),
+        GoRoute(
+          path: Routes.deleteAccount,
+          builder: (context, state) => const DeleteAccountScreen(),
+        ),
+        GoRoute(
           path: Routes.settings,
           builder: (context, state) => const SettingsScreen(),
         ),
@@ -247,7 +274,7 @@ class _NaseehaAppState extends State<NaseehaApp> {
         ),
         GoRoute(
           path: Routes.profile,
-          builder: (context, state) => const ProfileScreen(),
+          builder: (context, state) => const MyProfileScreen(),
         ),
       ],
     );
