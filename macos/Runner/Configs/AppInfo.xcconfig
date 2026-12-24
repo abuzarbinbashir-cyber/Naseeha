@@ -8,7 +8,7 @@
 PRODUCT_NAME = naseeha
 
 // The application's bundle identifier
-PRODUCT_BUNDLE_IDENTIFIER = com.example.naseeha
+PRODUCT_BUNDLE_IDENTIFIER = com.abuzar.naseeha
 
 // The copyright displayed in application information
-PRODUCT_COPYRIGHT = Copyright © 2026 com.example. All rights reserved.
+PRODUCT_COPYRIGHT = Copyright © 2026 com.abuzar. All rights reserved.

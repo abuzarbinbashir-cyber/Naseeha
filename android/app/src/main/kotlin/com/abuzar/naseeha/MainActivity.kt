@@ -1,4 +1,4 @@
-package com.example.naseeha
+package com.abuzar.naseeha
 
 import io.flutter.embedding.android.FlutterActivity
 
