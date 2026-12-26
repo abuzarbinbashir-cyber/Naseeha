@@ -4,6 +4,8 @@
 *.pyc
 *.swp
 .DS_Store
+Thumbs.db
+Desktop.ini
 .atom/
 .build/
 .buildlog/
@@ -18,16 +20,19 @@ migrate_working_dir/
 *.iws
 .idea/
 
-# The .vscode folder contains launch configuration and tasks you configure in
-# VS Code which you may wish to be included in version control, so this line
-# is commented out by default.
-#.vscode/
+# VS Code local settings
+.vscode/
+
+# Environment variables & secrets (.env.example safe hai aur tracked rahegi)
+.env
+.env.*
+!.env.example
 
 # Flutter/Dart/Pub related
-.env
 **/doc/api/
 **/ios/Flutter/.last_build_id
 .dart_tool/
+.flutter-plugins
 .flutter-plugins-dependencies
 .pub-cache/
 .pub/
@@ -40,18 +45,27 @@ app.*.symbols
 # Obfuscation related
 app.*.map.json
 
-# Android Studio will place build artifacts here
+# Android Studio & Gradle build artifacts
 /android/app/debug
 /android/app/profile
 /android/app/release
-
-# Widget Preview related
-.widget_preview/
-
-# Naseeha extras
+android/build/
+android/app/build/
 android/.kotlin/
 android/.gradle/
+android/.cxx/
 android/local.properties
 key.properties
 *.jks
 *.keystore
+
+# Supabase local / temp files
+supabase/.temp/
+supabase/.branches/
+
+# iOS/macOS signing files (future safety ke liye)
+*.p12
+*.mobileprovision
+
+# Widget Preview related
+.widget_preview/
