@@ -1,5 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 
+import '../config/theme.dart';
 import 'geometric_motif.dart';
 
 class InfoPanel extends StatelessWidget {
@@ -18,36 +20,129 @@ class InfoPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return Card(
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final palette = NaseehaTheme.palette(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final isUrdu = Localizations.localeOf(context).languageCode == 'ur';
+
+    final titleStyle = isUrdu
+        ? NaseehaTheme.urduBody(
+            context,
+            fontSize: 18,
+            fontWeight: FontWeight.w700,
+            color: palette.inkPrimary,
+            height: 1.65,
+          )
+        : theme.textTheme.titleLarge?.copyWith(
+            color: palette.inkPrimary,
+            fontWeight: FontWeight.w700,
+          );
+
+    final messageStyle = isUrdu
+        ? NaseehaTheme.urduBody(
+            context,
+            fontSize: 15,
+            fontWeight: FontWeight.w400,
+            color: palette.inkSecondary,
+            height: 1.85,
+          )
+        : theme.textTheme.bodyLarge?.copyWith(
+            color: palette.inkSecondary,
+            height: 1.6,
+          );
+
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(NaseehaTheme.radiusLg),
+        gradient: LinearGradient(
+          begin: AlignmentDirectional.topStart,
+          end: AlignmentDirectional.bottomEnd,
+          colors: [palette.cardGradientStart, palette.cardGradientEnd],
+        ),
+        border: Border.all(
+          color: palette.border.withValues(alpha: isDark ? 0.9 : 0.95),
+          width: 1,
+        ),
+        boxShadow: NaseehaTheme.softShadow(context),
+      ),
       clipBehavior: Clip.antiAlias,
-      child: Padding(
-        padding: const EdgeInsets.all(22),
-        child: Stack(
-          children: [
-            const PositionedDirectional(
-              end: -34,
-              top: -34,
-              child: GeometricMotif(size: 132),
+      child: Stack(
+        children: [
+          PositionedDirectional(
+            end: -36,
+            top: -36,
+            child: GeometricMotif(
+              size: 144,
+              color: isDark ? palette.gold : colors.primary,
             ),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(icon, size: 30, color: colors.primary),
-                const SizedBox(height: 16),
-                Text(title, style: Theme.of(context).textTheme.titleLarge),
-                const SizedBox(height: 8),
-                Text(
-                  message,
-                  style: Theme.of(context).textTheme.bodyLarge
-                      ?.copyWith(height: 1.55),
+          ),
+          // Subtle directional accent bar aligned to reading start (flips for RTL).
+          PositionedDirectional(
+            start: 0,
+            top: 22,
+            bottom: 22,
+            child: Container(
+              width: 3.5,
+              decoration: BoxDecoration(
+                borderRadius: const BorderRadiusDirectional.only(
+                  topEnd: Radius.circular(4),
+                  bottomEnd: Radius.circular(4),
                 ),
-                if (child != null) ...[const SizedBox(height: 16), child!],
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    colors.primary,
+                    palette.gold.withValues(alpha: 0.7),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(24, 22, 22, 22),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 48,
+                  height: 48,
+                  decoration: BoxDecoration(
+                    color: palette.sageSoft,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(
+                      color: colors.primary.withValues(alpha: isDark ? 0.25 : 0.14),
+                      width: 1,
+                    ),
+                  ),
+                  child: Icon(icon, size: 24, color: colors.primary),
+                ),
+                const SizedBox(height: 16),
+                Text(title, style: titleStyle),
+                const SizedBox(height: 8),
+                Text(message, style: messageStyle),
+                if (child != null) ...[
+                  const SizedBox(height: 18),
+                  child!,
+                ],
               ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
-    );
+    )
+        .animate()
+        .fadeIn(
+          duration: NaseehaTheme.motionBase,
+          curve: NaseehaTheme.easeCalm,
+        )
+        .slideY(
+          begin: 0.03,
+          end: 0,
+          duration: NaseehaTheme.motionBase,
+          curve: NaseehaTheme.easeCalm,
+        );
   }
 }

@@ -1,5 +1,7 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    show GlobalWidgetsLocalizations;
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
@@ -30,11 +32,12 @@ import 'screens/book_detail_screen.dart';
 import 'screens/chat_screen.dart';
 import 'screens/configuration_screen.dart';
 import 'screens/couple_check_in_screen.dart';
-import 'screens/delete_account_screen.dart';
 import 'screens/course_screen.dart';
+import 'screens/delete_account_screen.dart';
 import 'screens/emergency_screen.dart';
 import 'screens/hadith_screen.dart';
 import 'screens/home_screen.dart';
+import 'screens/journey_screens.dart';
 import 'screens/lesson_screen.dart';
 import 'screens/login_screen.dart';
 import 'screens/nikah_readiness_screen.dart';
@@ -42,10 +45,9 @@ import 'screens/onboarding_screen.dart';
 import 'screens/profile_screen.dart';
 import 'screens/quran_screen.dart';
 import 'screens/read_before_marriage_screen.dart';
+import 'screens/settings_screen.dart';
 import 'screens/signup_screen.dart';
 import 'screens/splash_screen.dart';
-import 'screens/settings_screen.dart';
-import 'screens/journey_screens.dart';
 import 'services/ai_chat_service.dart';
 import 'services/article_service.dart';
 import 'services/assessment_service.dart';
@@ -54,6 +56,116 @@ import 'services/checkin_service.dart';
 import 'services/course_service.dart';
 import 'services/library_service.dart';
 import 'widgets/main_shell.dart';
+
+enum _TransitionStyle { fadeScale, directionalSlide, sheetRise }
+
+/// Builds calm, RTL-aware page transitions for GoRouter routes.
+CustomTransitionPage<void> _calmPage(
+  GoRouterState state,
+  Widget child, {
+  _TransitionStyle style = _TransitionStyle.directionalSlide,
+}) {
+  final duration = switch (style) {
+    _TransitionStyle.fadeScale => const Duration(milliseconds: 360),
+    _TransitionStyle.directionalSlide => const Duration(milliseconds: 320),
+    _TransitionStyle.sheetRise => const Duration(milliseconds: 290),
+  };
+
+  final reverseDuration = switch (style) {
+    _TransitionStyle.fadeScale => const Duration(milliseconds: 260),
+    _TransitionStyle.directionalSlide => const Duration(milliseconds: 250),
+    _TransitionStyle.sheetRise => const Duration(milliseconds: 230),
+  };
+
+  return CustomTransitionPage<void>(
+    key: state.pageKey,
+    child: child,
+    transitionDuration: duration,
+    reverseTransitionDuration: reverseDuration,
+    transitionsBuilder: (context, animation, secondaryAnimation, child) {
+      final isRtl = Directionality.of(context) == TextDirection.rtl;
+      final directionSign = isRtl ? -1.0 : 1.0;
+
+      if (style == _TransitionStyle.fadeScale) {
+        final fade = CurvedAnimation(
+          parent: animation,
+          curve: NaseehaTheme.easeCalm,
+          reverseCurve: Curves.easeInCubic,
+        );
+        final scale = Tween<double>(begin: 0.985, end: 1.0)
+            .chain(CurveTween(curve: NaseehaTheme.easeCalm))
+            .animate(animation);
+
+        return FadeTransition(
+          opacity: fade,
+          child: ScaleTransition(
+            scale: scale,
+            child: child,
+          ),
+        );
+      }
+
+      if (style == _TransitionStyle.sheetRise) {
+        final fade = Tween<double>(begin: 0.0, end: 1.0)
+            .chain(
+              CurveTween(
+                curve: const Interval(0.0, 0.8, curve: Curves.easeOutCubic),
+              ),
+            )
+            .animate(animation);
+        final slide = Tween<Offset>(
+          begin: const Offset(0, 0.05),
+          end: Offset.zero,
+        ).chain(CurveTween(curve: NaseehaTheme.easeCalm)).animate(animation);
+
+        return FadeTransition(
+          opacity: fade,
+          child: SlideTransition(
+            position: slide,
+            child: child,
+          ),
+        );
+      }
+
+      // Default: calm directional slide + subtle depth nudge for the outgoing page.
+      final enterFade = Tween<double>(begin: 0.0, end: 1.0)
+          .chain(
+            CurveTween(
+              curve: const Interval(0.0, 0.85, curve: Curves.easeOutCubic),
+            ),
+          )
+          .animate(animation);
+
+      final enterSlide = Tween<Offset>(
+        begin: Offset(0.055 * directionSign, 0),
+        end: Offset.zero,
+      ).chain(CurveTween(curve: NaseehaTheme.easeCalm)).animate(animation);
+
+      final exitSlide = Tween<Offset>(
+        begin: Offset.zero,
+        end: Offset(-0.025 * directionSign, 0),
+      ).chain(CurveTween(curve: NaseehaTheme.easeCalm)).animate(secondaryAnimation);
+
+      final exitFade = Tween<double>(begin: 1.0, end: 0.94)
+          .chain(CurveTween(curve: NaseehaTheme.easeCalm))
+          .animate(secondaryAnimation);
+
+      return SlideTransition(
+        position: exitSlide,
+        child: FadeTransition(
+          opacity: exitFade,
+          child: FadeTransition(
+            opacity: enterFade,
+            child: SlideTransition(
+              position: enterSlide,
+              child: child,
+            ),
+          ),
+        ),
+      );
+    },
+  );
+}
 
 class NaseehaApp extends StatefulWidget {
   const NaseehaApp({super.key, required this.supabaseConfigured});
@@ -118,7 +230,9 @@ class _NaseehaAppState extends State<NaseehaApp> {
               routes: [
                 GoRoute(
                   path: Routes.home,
-                  builder: (context, state) => const HomeScreen(),
+                  pageBuilder: (context, state) => const NoTransitionPage<void>(
+                    child: HomeScreen(),
+                  ),
                 ),
               ],
             ),
@@ -126,7 +240,9 @@ class _NaseehaAppState extends State<NaseehaApp> {
               routes: [
                 GoRoute(
                   path: Routes.nikahReadiness,
-                  builder: (context, state) => const ReadinessIntroScreen(),
+                  pageBuilder: (context, state) => const NoTransitionPage<void>(
+                    child: ReadinessIntroScreen(),
+                  ),
                 ),
               ],
             ),
@@ -134,7 +250,9 @@ class _NaseehaAppState extends State<NaseehaApp> {
               routes: [
                 GoRoute(
                   path: Routes.hadith,
-                  builder: (context, state) => const HadithScreen(),
+                  pageBuilder: (context, state) => const NoTransitionPage<void>(
+                    child: HadithScreen(),
+                  ),
                 ),
               ],
             ),
@@ -142,7 +260,9 @@ class _NaseehaAppState extends State<NaseehaApp> {
               routes: [
                 GoRoute(
                   path: Routes.articles,
-                  builder: (context, state) => const ArticlesScreen(),
+                  pageBuilder: (context, state) => const NoTransitionPage<void>(
+                    child: ArticlesScreen(),
+                  ),
                 ),
               ],
             ),
@@ -150,7 +270,9 @@ class _NaseehaAppState extends State<NaseehaApp> {
               routes: [
                 GoRoute(
                   path: Routes.chat,
-                  builder: (context, state) => const ChatScreen(),
+                  pageBuilder: (context, state) => const NoTransitionPage<void>(
+                    child: ChatScreen(),
+                  ),
                 ),
               ],
             ),
@@ -160,23 +282,41 @@ class _NaseehaAppState extends State<NaseehaApp> {
         // ----- Screens that open on top (no bottom bar) -----
         GoRoute(
           path: Routes.configuration,
-          builder: (context, state) => const ConfigurationScreen(),
+          pageBuilder: (context, state) => _calmPage(
+            state,
+            const ConfigurationScreen(),
+            style: _TransitionStyle.fadeScale,
+          ),
         ),
         GoRoute(
           path: Routes.splash,
-          builder: (context, state) => const SplashScreen(),
+          pageBuilder: (context, state) => _calmPage(
+            state,
+            const SplashScreen(),
+            style: _TransitionStyle.fadeScale,
+          ),
         ),
         GoRoute(
           path: Routes.welcome,
-          builder: (context, state) => const OnboardingScreen(),
+          pageBuilder: (context, state) => _calmPage(
+            state,
+            const OnboardingScreen(),
+            style: _TransitionStyle.fadeScale,
+          ),
         ),
         GoRoute(
           path: Routes.login,
-          builder: (context, state) => const LoginScreen(),
+          pageBuilder: (context, state) => _calmPage(
+            state,
+            const LoginScreen(),
+          ),
         ),
         GoRoute(
           path: Routes.signup,
-          builder: (context, state) => const SignupScreen(),
+          pageBuilder: (context, state) => _calmPage(
+            state,
+            const SignupScreen(),
+          ),
         ),
         // Old readiness address now goes to the readiness tab.
         GoRoute(
@@ -185,96 +325,151 @@ class _NaseehaAppState extends State<NaseehaApp> {
         ),
         GoRoute(
           path: Routes.assessmentQuestion,
-          builder: (context, state) => const ReadinessQuestionScreen(),
+          pageBuilder: (context, state) => _calmPage(
+            state,
+            const ReadinessQuestionScreen(),
+          ),
         ),
         GoRoute(
           path: Routes.assessmentResult,
-          builder: (context, state) => const ReadinessResultScreen(),
+          pageBuilder: (context, state) => _calmPage(
+            state,
+            const ReadinessResultScreen(),
+          ),
         ),
         GoRoute(
           path: Routes.quran,
-          builder: (context, state) => const QuranScreen(),
+          pageBuilder: (context, state) => _calmPage(
+            state,
+            const QuranScreen(),
+          ),
         ),
         GoRoute(
           path: Routes.readBeforeMarriage,
-          builder: (context, state) => const ReadBeforeMarriageScreen(),
+          pageBuilder: (context, state) => _calmPage(
+            state,
+            const ReadBeforeMarriageScreen(),
+          ),
         ),
         GoRoute(
           path: Routes.bookDetail,
-          builder: (context, state) {
+          pageBuilder: (context, state) {
             final extra = state.extra;
-            return BookDetailScreen(book: extra is LibraryBook ? extra : null);
+            return _calmPage(
+              state,
+              BookDetailScreen(book: extra is LibraryBook ? extra : null),
+            );
           },
         ),
         GoRoute(
           path: Routes.emergency,
-          builder: (context, state) => const EmergencyScreen(),
+          pageBuilder: (context, state) => _calmPage(
+            state,
+            const EmergencyScreen(),
+            style: _TransitionStyle.sheetRise,
+          ),
         ),
         GoRoute(
           path: Routes.admin,
-          builder: (context, state) => const AdminScreen(),
+          pageBuilder: (context, state) => _calmPage(
+            state,
+            const AdminScreen(),
+          ),
         ),
         GoRoute(
           path: Routes.adminTable,
-          builder: (context, state) {
+          pageBuilder: (context, state) {
             final extra = state.extra;
-            return extra is AdminTableConfig
-                ? AdminTableScreen(config: extra)
-                : const AdminScreen();
+            return _calmPage(
+              state,
+              extra is AdminTableConfig
+                  ? AdminTableScreen(config: extra)
+                  : const AdminScreen(),
+            );
           },
         ),
         GoRoute(
           path: Routes.adminEdit,
-          builder: (context, state) {
+          pageBuilder: (context, state) {
             final extra = state.extra;
-            return extra is AdminEditArgs
-                ? AdminEditScreen(args: extra)
-                : const AdminScreen();
+            return _calmPage(
+              state,
+              extra is AdminEditArgs
+                  ? AdminEditScreen(args: extra)
+                  : const AdminScreen(),
+            );
           },
         ),
         GoRoute(
           path: Routes.deleteAccount,
-          builder: (context, state) => const DeleteAccountScreen(),
+          pageBuilder: (context, state) => _calmPage(
+            state,
+            const DeleteAccountScreen(),
+          ),
         ),
         GoRoute(
           path: Routes.settings,
-          builder: (context, state) => const SettingsScreen(),
+          pageBuilder: (context, state) => _calmPage(
+            state,
+            const SettingsScreen(),
+          ),
         ),
         GoRoute(
           path: Routes.articleDetail,
-          builder: (context, state) {
+          pageBuilder: (context, state) {
             final extra = state.extra;
-            return ArticleReaderScreen(
-              article: extra is ArticleModel ? extra : null,
+            return _calmPage(
+              state,
+              ArticleReaderScreen(
+                article: extra is ArticleModel ? extra : null,
+              ),
             );
           },
         ),
         GoRoute(
           path: Routes.course,
-          builder: (context, state) => const CourseHomeScreen(),
+          pageBuilder: (context, state) => _calmPage(
+            state,
+            const CourseHomeScreen(),
+          ),
         ),
         GoRoute(
           path: Routes.lesson,
-          builder: (context, state) {
+          pageBuilder: (context, state) {
             final extra = state.extra;
-            return LessonDetailScreen(lesson: extra is LessonModel ? extra : null);
+            return _calmPage(
+              state,
+              LessonDetailScreen(lesson: extra is LessonModel ? extra : null),
+            );
           },
         ),
         GoRoute(
           path: Routes.checkIn,
-          builder: (context, state) => const DailyCheckInScreen(),
+          pageBuilder: (context, state) => _calmPage(
+            state,
+            const DailyCheckInScreen(),
+          ),
         ),
         GoRoute(
           path: Routes.socialDetox,
-          builder: (context, state) => const SocialDetoxScreen(),
+          pageBuilder: (context, state) => _calmPage(
+            state,
+            const SocialDetoxScreen(),
+          ),
         ),
         GoRoute(
           path: Routes.community,
-          builder: (context, state) => const CommunityScreen(),
+          pageBuilder: (context, state) => _calmPage(
+            state,
+            const CommunityScreen(),
+          ),
         ),
         GoRoute(
           path: Routes.profile,
-          builder: (context, state) => const MyProfileScreen(),
+          pageBuilder: (context, state) => _calmPage(
+            state,
+            const MyProfileScreen(),
+          ),
         ),
       ],
     );
@@ -321,11 +516,14 @@ class _NaseehaAppState extends State<NaseehaApp> {
       child: Consumer2<LanguageProvider, ThemeProvider>(
         builder: (context, language, theme, _) {
           return MaterialApp.router(
+            debugShowCheckedModeBanner: false,
             onGenerateTitle: (context) =>
                 AppLocalizations.of(context)!.appTitle,
             theme: NaseehaTheme.light,
             darkTheme: NaseehaTheme.dark,
             themeMode: theme.themeMode,
+            themeAnimationDuration: theme.themeAnimationDuration,
+            themeAnimationCurve: theme.themeAnimationCurve,
             locale: language.locale,
             supportedLocales: AppLocalizations.supportedLocales,
             localizationsDelegates: const [
